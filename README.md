@@ -4,6 +4,10 @@
 
 **📌 Important Note**: This repository contains the RL training framework for the SRU navigation project, providing neural network architectures and on-policy training algorithms (PPO/MDPO). This repository does not include the simulation environments or task definitions. See the [project website](https://michaelfyang.github.io/sru-project-website/) for the complete navigation system.
 
+## Go2 Air + D435i 复现
+
+本仓库保留 [ETH 发布的 SRU 学习代码](https://github.com/leggedrobotics/sru-navigation-learning/tree/760e7b154deb08117fd6cf5e0c0daa32bc02ef3d/rsl_rl)。将它和带有 Go2 任务的 `sru-navigation-sim` 放在同一个父目录。仿真仓库中的 `README.md` 介绍了准备资源、最小训练与正式训练的步骤。`environment/` 存放本次验证的版本信息。服务器环境适配可使用仿真仓库根目录的 `SERVER_SETUP_PROMPT.md`。
+
 ## Overview
 
 End-to-end RL training framework for visual navigation with SRU (Spatially-Enhanced Recurrent Units) architecture. This repository extends the original [rsl_rl](https://github.com/leggedrobotics/rsl_rl) framework with:
@@ -119,85 +123,30 @@ sru-navigation-learning/
 
 ## Installation
 
-### Standalone Installation
+### Go2 simulation with Isaac Lab
+
+Use the paired Go2 simulation checkout with Isaac Sim 4.5.0, Isaac Lab 2.1.1 and Python 3.10. Start in this learning repository with an Isaac Lab environment activated or `ISAACLAB_PATH` set to the Isaac Lab checkout.
 
 ```bash
-git clone https://github.com/leggedrobotics/sru-navigation-learning.git
-cd sru-navigation-learning
-
-python3 -m venv sru_nav_learning
-source sru_nav_learning/bin/activate
-pip install -e .
+cd ../sru-navigation-sim
+bash run.sh env
+bash run.sh assets
+bash run.sh check
+bash run.sh dev
 ```
 
-### Installation with Isaac Lab
+The launcher puts this checkout first on the learning package search path for the current process. Leave the shared Isaac Lab installation intact. For a different directory layout, set `LEARNING_REPO` to the absolute path of this repository. Verify that the check prints the expected `rsl_rl/__init__.py` path and `PASS check`. The development run performs two PPO iterations.
 
-If you're using this package with Isaac Lab, you need to replace the pre-installed `rsl_rl` package.
+### Standalone regression tests
 
-#### Directory Structure
-
-You can place this repository anywhere, but the recommended structure is:
-
-```
-IsaacLab/
-├── source/
-│   ├── isaaclab/              # Core Isaac Lab
-│   ├── isaaclab_assets/       # Asset library
-│   ├── isaaclab_rl/           # RL framework wrappers
-│   ├── isaaclab_tasks/        # Task definitions
-│   └── isaaclab_nav_task/     # Your navigation task extension
-├── rsl_rl/                    # This SRU-enhanced RL framework (recommended location)
-├── _isaac_sim/                # Isaac Sim installation
-└── isaaclab.sh                # Isaac Lab launcher script
-```
-
-**Alternative locations**:
-- Inside `source/` directory (e.g., `source/rsl_rl/`)
-- Standalone location outside IsaacLab
-- Any custom location (adjust paths accordingly)
-
-#### Installation Steps
+Run these commands from the learning repository with Python 3.10. The isolated environment is optional if you already have the dependencies. These tests exercise the learning code without starting Isaac Sim.
 
 ```bash
-# 1. Navigate to your IsaacLab installation
-cd /path/to/IsaacLab
-
-# 2. Uninstall the pre-installed rsl_rl from Isaac Lab
-./isaaclab.sh -p -m pip uninstall rsl-rl-lib -y
-
-# 3. Remove any cached rsl_rl directory (if exists)
-rm -rf _isaac_sim/kit/python/lib/python3.10/site-packages/rsl_rl
-
-# 4. Clone or place this repository
-# Option A: Clone at IsaacLab root level (recommended)
-git clone https://github.com/leggedrobotics/sru-navigation-learning.git rsl_rl
-
-# Option B: Clone in source/ directory
-cd source
-git clone https://github.com/leggedrobotics/sru-navigation-learning.git rsl_rl
-cd ..
-
-# 5. Install this SRU-enhanced version in editable mode
-cd rsl_rl  # Adjust path if you placed it elsewhere
-../isaaclab.sh -p -m pip install -e .
-
-# 6. Verify installation
-../isaaclab.sh -p -c "from rsl_rl.modules import ActorCriticSRU; print('✓ SRU modules loaded')"
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[test]'
+python -m pytest -q tests
 ```
-
-**Important Notes**:
-- The package installs as `rsl_rl` (not `rsl_rl_lib`) to maintain compatibility with Isaac Lab imports
-- This repository directory can have any name (e.g., `sru-navigation-learning`, `rsl_rl`, etc.), but the installed package name will always be `rsl_rl`
-- The editable install (`-e`) allows you to modify the code without reinstalling
-
-**Dependencies**:
-- PyTorch (GPU-accelerated training recommended)
-- NumPy
-- Optional: tensorboard, wandb, neptune (for logging)
-
-**Note**: This package provides only the RL training framework. To train navigation policies, you also need:
-1. A compatible simulation environment (e.g., [sru-navigation-sim](https://github.com/leggedrobotics/sru-navigation-sim))
-2. A pretrained depth encoder (see project website)
 
 ## Usage
 

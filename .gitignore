@@ -23,6 +23,14 @@ MANIFEST
 venv/
 ENV/
 .venv
+.conda/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+.cache/
 
 # IDEs
 .vscode/
@@ -35,11 +43,10 @@ ENV/
 # Jupyter Notebook
 .ipynb_checkpoints
 
-# PyCharm
-.idea/
-
 # Testing
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 .coverage
 htmlcov/
 .tox/
@@ -54,11 +61,19 @@ runs/
 checkpoints/
 wandb/
 tensorboard/
+outputs/
+events.out.tfevents.*
+*.mp4
+*.npz
 
 # Model weights
 *.pth
 *.pt
 *.ckpt
+*.onnx
+*.onnx.data
+*.engine
+*.whl
 
 # Temporary files
 tmp/
